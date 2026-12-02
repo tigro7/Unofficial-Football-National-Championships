@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src/",
     "test": "vitest run",
     "recalc:dry-run": "node --env-file=.env.local -e \"require('tsx/cjs'); require('./scripts/recalc-dry-run.ts')\"",
     "recalc:compute": "node --env-file=.env.local -e \"require('tsx/cjs'); require('./scripts/recalc-compute.ts')\"",
