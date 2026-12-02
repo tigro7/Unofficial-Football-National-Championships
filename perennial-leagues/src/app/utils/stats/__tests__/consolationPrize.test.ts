@@ -43,8 +43,7 @@ describe("consolationPrize", () => {
             squadreMap: new Map([["TeamA", teamA], ["TeamB", teamB]]),
         });
         const result = consolationPrize.compute(ctx);
-        console.log(result?.rows);
-        expect(result?.rows?.[0]?.valore).toBeGreaterThanOrEqual(result?.rows?.[1]?.valore);
+        expect(result!.rows[0].valore!).toBeGreaterThanOrEqual(result!.rows[1].valore!);
     });
 
     it("returns 10 rows if there are more than 10 eligible teams", () => {
