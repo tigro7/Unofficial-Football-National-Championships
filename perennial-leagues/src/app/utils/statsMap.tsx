@@ -91,7 +91,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
       valueProcessor: (value) =>{
         return value ? `${value.toString()} reigns` : "";
       },
-      longInfo: "Legacy Run, tier Iron: $squadra has had $value reigns. Next tier is at 15 reigns.",
+      longInfo: "Legacy Run, tier Iron: $squadra has had $value. Next tier is at 15 reigns.",
     },
     "Legacy Run Bronze": {
       icon: faRankingStar,
@@ -99,7 +99,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
       valueProcessor: (value) =>{
         return value ? `${value.toString()} reigns` : "";
       },
-      longInfo: "Legacy Run, tier Bronze: $squadra has had $value reigns. Next tier is at 25 reigns.",
+      longInfo: "Legacy Run, tier Bronze: $squadra has had $value. Next tier is at 25 reigns.",
     },
     "Legacy Run Silver": {
       icon: faRankingStar,
@@ -107,7 +107,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
       valueProcessor: (value) =>{
         return value ? `${value.toString()} reigns` : "";
       },
-      longInfo: "Legacy Run, tier Silver: $squadra has had $value reigns. Next tier is at 50 reigns.",
+      longInfo: "Legacy Run, tier Silver: $squadra has had $value. Next tier is at 50 reigns.",
     },
     "Legacy Run Gold": {
       icon: faRankingStar,
@@ -115,7 +115,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
       valueProcessor: (value) =>{
         return value ? `${value.toString()} reigns` : "";
       },
-      longInfo: "Legacy Run, tier Gold: $squadra has had $value reigns.",
+      longInfo: "Legacy Run, tier Gold: $squadra has had $value.",
     },
     "Decade Dominator": {
       icon: faCalendarDays,
@@ -140,7 +140,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
       valueProcessor: (value) =>{
         return value ? `${value.toString()} times` : "";
       },
-      longInfo: "$squadra has managed to won the title from $sfidante $value times. Ouch!",
+      longInfo: "$squadra has managed to win the title from $sfidante $value. Ouch!",
     },
     "King Slayer": {
       icon: faChessKing,
@@ -182,7 +182,7 @@ const statsMap: Record<string, { icon: typeof faRotateRight; title: string; valu
         if (value === null) return "";
         return `${value} matches`;
       },
-      longInfo: "$squadra has defended the title for $value matches, which is the $position record."
+      longInfo: "$squadra has defended the title for $value, which is the $position record."
     },
     "Consolation Prize": {
       icon: faGift,
