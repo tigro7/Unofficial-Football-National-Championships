@@ -60,7 +60,8 @@ const LastFiveMatches = ({
   }, [host]);
 
   return (
-    <div className="grid grid-cols-5 gap-[var(--margin-sm)]">
+    <div className="overflow-x-auto">
+    <div className="grid grid-cols-5 gap-[var(--margin-sm)] min-w-max">
       {[...matches].reverse().map((match) => {
         const opponent = team === match.detentore ? match.sfidante : match.detentore;
         const outcomeIcon = outcomeIcons(team, match.outcome, match.detentore);
@@ -88,6 +89,7 @@ const LastFiveMatches = ({
           </Link>
         );
       })}
+    </div>
     </div>
   );
 };
