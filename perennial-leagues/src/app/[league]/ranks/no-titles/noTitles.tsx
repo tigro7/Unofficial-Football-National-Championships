@@ -19,7 +19,7 @@ const NoTitles = ({ data, league }: { data: StatRow[]; league: string }) => {
 
     return (
         <InfoProvider>
-            <title>{league} - Never Reigned - UFNC</title>
+            <title>Never Reigned - {normalizeLeagueName(league)} - UFNC</title>
             <h3 className="h3 w-full lg:w-1/2">
                 <Link href={`/${league}/ranks`} className="opacity-60 hover:opacity-100">
                     {normalizeLeagueName(league)} - Stats &amp; Stuff

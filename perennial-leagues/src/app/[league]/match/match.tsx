@@ -3,6 +3,7 @@
 import HeadToHead from "@/app/components/HeadToHead";
 import Jersey from "@/app/components/Jersey";
 import TrophyTable from "@/app/components/TrophyTable";
+import normalizeLeagueName from "@/app/utils/leaguesMap";
 import TeamLink from "@/app/components/TeamLink";
 import TeamStats from "@/app/components/TeamStats";
 import {
@@ -96,7 +97,7 @@ const Match = ({ matchInfo, teamHome, teamAway, stats, adjacents, league = "seri
 
     return (
       <InfoProvider>
-        <title>{league} - Match - UFNC</title>
+        <title>{teamHome.name} vs {teamAway.name} - {normalizeLeagueName(league)} - UFNC</title>
         <div {...handlers} onKeyDown={handleKeyDown} tabIndex={0} aria-label="Match detail — use arrow keys or swipe to navigate between matches">
           {/* Swipe feedback overlay */}
           {swipeProgress !== null && (

@@ -4,6 +4,8 @@ import Jersey from "@/app/components/Jersey";
 import TimelineByDecades from "@/app/components/TimelineByDecades";
 import TeamLink from "@/app/components/TeamLink";
 import StatContainer from "@/app/components/StatContainer";
+import Link from "next/link";
+import normalizeLeagueName from "@/app/utils/leaguesMap";
 
 const maxDate = (date1: Date, date2: Date) => {
   return date1 > date2 ? date1 : date2;
@@ -114,8 +116,11 @@ const Timeline = ({squadre, regni, startDate, league = "serie_a"}: {squadre: {sq
   
     return(
       <>
-        <title>{league} - Titles Timeline - UFNC</title>
-        <h3 className="h3 w-full lg:w-1/2">Titles Timeline</h3>
+        <title>Titles Timeline - {normalizeLeagueName(league)} - UFNC</title>
+        <h3 className="h3 w-full lg:w-1/2">
+          <Link href={`/${league}`} className="opacity-60 hover:opacity-100">{normalizeLeagueName(league)}</Link>
+          {' / '}Titles Timeline
+        </h3>
 
         <section className="section mt-[var(--margin-big)]">
           <span className="section-label">Overview</span>

@@ -132,7 +132,7 @@ const Squadra = ({squadra, stats, colors, regni, startDate, posizioni, league = 
   
   return(
     <InfoProvider>
-      <title>{league} - Team - {squadra} - UFNC</title>
+      <title>{`${squadra.charAt(0).toUpperCase()}${squadra.slice(1)}`} - {normalizeLeagueName(league)} - UFNC</title>
 
       <div className="border-r-8 mt-[var(--margin-md)]" style={{ borderColor: colors.primary }}>
         <div className="border-r-8 p-4" style={{ borderColor: colors.secondary }}>

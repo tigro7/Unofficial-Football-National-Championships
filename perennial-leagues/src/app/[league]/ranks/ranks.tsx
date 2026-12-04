@@ -185,8 +185,11 @@ const Ranks = ({ squadre, stats, last, league = "serie_a"}: {squadre: Squadra[],
               
   return(
     <>
-      <title>{league} - Stats & Stuff - UFNC</title>
-      <h3 className="h3 w-full lg:w-1/2">{normalizeLeagueName(league)} - Stats & Stuff</h3>
+      <title>Stats &amp; Stuff - {normalizeLeagueName(league)} - UFNC</title>
+      <h3 className="h3 w-full lg:w-1/2">
+        <Link href={`/${league}`} className="opacity-60 hover:opacity-100">{normalizeLeagueName(league)}</Link>
+        {' / '}Stats &amp; Stuff
+      </h3>
       <section className="section mt-[var(--margin-big)]">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--margin-lg)] mb-[var(--margin-lg)]">
           <Card imageSrc='/card_background.png' title='Records' description='Stronghold Records, Decade Dominators and Classes of - the teams that have held the title longest and ruled each era.' buttonText='View records' buttonLink={`/${league}/ranks/stronghold`} />
