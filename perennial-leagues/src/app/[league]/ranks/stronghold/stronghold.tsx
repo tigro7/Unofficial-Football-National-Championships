@@ -29,7 +29,7 @@ const Stronghold = ({
 
     return (
         <InfoProvider>
-            <title>{league} - Records - UFNC</title>
+            <title>Records - {normalizeLeagueName(league)} - UFNC</title>
             <h3 className="h3 w-full lg:w-1/2">
                 <Link href={`/${league}/ranks`} className="opacity-60 hover:opacity-100">
                     {normalizeLeagueName(league)} - Stats &amp; Stuff

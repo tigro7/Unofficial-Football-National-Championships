@@ -14,6 +14,14 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
 
+  const pathNameMap: Record<string, string> = {
+    ranks: 'Stats & Stuff',
+    stronghold: 'Records',
+    timeline: 'Timeline',
+    'no-titles': 'Consolation Prizes',
+    'add-match': 'Add Match',
+  };
+
   const generateBreadcrumbs = () => {
     const pathArray = pathname.split('/').filter((path) => path);
 
@@ -23,15 +31,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       const isLast = index === pathArray.length - 1;
       const isInvalidPage = path === 'team' || path === 'match';
 
-      //controlla se un elemento corrisponde a un nome lega, tramite normalizeLeagueName
-      //se si, restituisci il nome della lega
-
       const leagueName = normalizeLeagueName(path);
       if (leagueName != path) {
         path = leagueName;
       }
 
-      const formattedPath = path.replace(/-/g, ' ');
+      const formattedPath = pathNameMap[path] ?? path.replace(/-/g, ' ');
 
       if (isLast || isInvalidPage) {
         return (
