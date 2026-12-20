@@ -6,14 +6,16 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 
 // Mocks are hoisted before any import — modules will load with the stubs.
-vi.mock("@vercel/postgres", () => ({
-  db: {
-    connect: vi.fn().mockResolvedValue({
-      sql: vi.fn().mockResolvedValue({ rows: [], rowCount: 0 }),
-      release: vi.fn(),
-    }),
-  },
-}));
+vi.mock("@/adapters/db/client", () => {
+  const fakeClient = {
+    query: vi.fn().mockResolvedValue({ rows: [], rowCount: 0 }),
+    release: vi.fn(),
+  };
+  return {
+    withDb: vi.fn().mockImplementation((fn: (c: unknown) => Promise<unknown>) => fn(fakeClient)),
+    sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({ text: strings.join(""), values }),
+  };
+});
 
 vi.mock("next-auth", () => ({
   getServerSession: vi.fn(),

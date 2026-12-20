@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult, StatRow } from "./types";
 
 /**
@@ -28,7 +28,7 @@ const boomer: StatModule = {
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    async persist(_client: VercelPoolClient, _league: string, _result: StatResult): Promise<void> {
+    async persist(_repo: IStatsRepository, _league: string, _result: StatResult): Promise<void> {
         // Boomer is recalc-only; the live path never calls persist for this module
     },
 };

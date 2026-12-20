@@ -1,6 +1,8 @@
 'use server'
 
-import { db } from "@vercel/postgres";
+import { withDb } from "@/adapters/db/client";
+import { TeamRepository } from "@/adapters/db/TeamRepository";
+import { StatsRepository } from "@/adapters/db/StatsRepository";
 import { NextResponse } from 'next/server';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ league: string }> }) {
@@ -8,25 +10,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ lea
     const league = (await params).league || "serie_a";
 
     try {
-        const client = await db.connect();
+        const result = await withDb(async (client) => {
+            const teamRepo = new TeamRepository(client);
+            const statsRepo = new StatsRepository(client);
+            const squadre = await teamRepo.findAllByLeague(league);
+            const stats = await statsRepo.findAllByLeague(league);
+            return { squadre, stats };
+        });
 
-        try {
-            const squadreResult = await client.sql`
-                SELECT * FROM squadre WHERE league = ${league} ORDER BY regni DESC
-            `;
-            const statsResult = await client.sql`
-                SELECT * FROM stats WHERE league = ${league} ORDER BY squadra, statistica, data
-            `;
-
-            return NextResponse.json({
-                league,
-                capturedAt: new Date().toISOString(),
-                squadre: squadreResult.rows,
-                stats: statsResult.rows,
-            }, { status: 200 });
-        } finally {
-            client.release();
-        }
+        return NextResponse.json({
+            league,
+            capturedAt: new Date().toISOString(),
+            squadre: result.squadre.sort((a, b) => (b.regni ?? 0) - (a.regni ?? 0)),
+            stats: result.stats,
+        }, { status: 200 });
     } catch (error) {
         console.error('Errore durante il checkpoint:', error);
         return NextResponse.json({ error: 'Errore durante il checkpoint' }, { status: 500 });

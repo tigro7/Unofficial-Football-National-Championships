@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult, StatRow, computeReigns } from "./types";
 
 const classOf: StatModule = {
@@ -12,7 +12,6 @@ const classOf: StatModule = {
         const decades = new Map<number, Map<string, StatRow>>();
         for (const r of reigns) {
             const start = new Date(r.inizioRegno).getTime();
-            // durata is cumulative within a reign, not an additional duration per match.
             const end = start + r.maxDurata * 86400000;
             const firstDecade = Math.floor(new Date(start).getUTCFullYear() / 10) * 10;
             for (let decade = firstDecade; decade <= currentDecade; decade += 10) {
@@ -37,7 +36,6 @@ const classOf: StatModule = {
                 });
             }
         }
-        // Refresh earlier decades too: a match after January 1 can complete their totals.
         const rows: StatRow[] = [];
         for (const [, teams] of [...decades].sort(([a], [b]) => a - b)) {
             let best: StatRow | undefined;
@@ -49,15 +47,14 @@ const classOf: StatModule = {
         return rows.length > 0 ? { rows } : null;
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows }: StatResult): Promise<void> {
         for (const r of rows) {
-            const exists = await client.sql`SELECT 1 FROM stats WHERE league = ${league} AND statistica = ${r.statistica}`;
-            if (exists.rowCount && exists.rowCount > 0) {
-                await client.sql`UPDATE stats SET data = ${r.data}, valore = ${r.valore}, squadra = ${r.squadra}, numero = ${r.numero}
-                                 WHERE league = ${league} AND statistica = ${r.statistica}`;
+            if (await repo.existsByStat(league, r.statistica)) {
+                await repo.updateByStat(league, r.statistica, {
+                    data: r.data, valore: r.valore, squadra: r.squadra, numero: r.numero,
+                });
             } else {
-                await client.sql`INSERT INTO stats (squadra, DATA, league, statistica, valore, numero)
-                                 VALUES (${r.squadra}, ${r.data}, ${league}, ${r.statistica}, ${r.valore}, ${r.numero})`;
+                await repo.insert(r, league);
             }
         }
     },

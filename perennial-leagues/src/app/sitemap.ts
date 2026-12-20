@@ -1,5 +1,8 @@
 import { MetadataRoute } from 'next';
-import { db } from '@vercel/postgres';
+import { withDb } from '@/adapters/db/client';
+import { MatchRepository } from '@/adapters/db/MatchRepository';
+import { TeamRepository } from '@/adapters/db/TeamRepository';
+import { BlogRepository } from '@/adapters/db/BlogRepository';
 
 const leagues = ['serie_a', 'premier_league'];
 
@@ -13,25 +16,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let blogRows: { id: number }[] = [];
 
     try {
-        const client = await db.connect();
-        try {
+        await withDb(async (client) => {
+            const matchRepo = new MatchRepository(client);
+            const teamRepo = new TeamRepository(client);
+            const blogRepo = new BlogRepository(client);
+
             for (const league of leagues) {
                 const [matches, teams] = await Promise.all([
-                    client.sql<{ numero: number; league: string }>`
-                        SELECT numero, league FROM matches WHERE league = ${league} ORDER BY numero DESC LIMIT 100
-                    `,
-                    client.sql<{ squadra: string; league: string }>`
-                        SELECT squadra, league FROM squadre WHERE league = ${league}
-                    `,
+                    matchRepo.findForSitemap(league),
+                    teamRepo.findForSitemap(league),
                 ]);
-                matchRows = [...matchRows, ...matches.rows];
-                teamRows = [...teamRows, ...teams.rows];
+                matchRows = [...matchRows, ...matches];
+                teamRows = [...teamRows, ...teams];
             }
-            const blog = await client.sql<{ id: number }>`SELECT id FROM blog ORDER BY id DESC`;
-            blogRows = blog.rows;
-        } finally {
-            client.release();
-        }
+            blogRows = await blogRepo.findIdsForSitemap();
+        });
     } catch (error) {
         console.error('sitemap: DB query failed', error);
     }

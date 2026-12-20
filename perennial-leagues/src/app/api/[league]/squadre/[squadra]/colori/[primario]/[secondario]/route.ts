@@ -1,6 +1,7 @@
 'use server'
 
-import { db } from "@vercel/postgres";
+import { withDb } from "@/adapters/db/client";
+import { TeamRepository } from "@/adapters/db/TeamRepository";
 import { NextResponse } from 'next/server';
 import { getServerSession } from "next-auth";
 
@@ -18,18 +19,20 @@ export async function PUT(request: Request, {params,}: {params: Promise<{ squadr
     if (squadra == undefined || squadra == '') {
         return NextResponse.json({ error: 'Parametro squadra mancante o non valido' }, { status: 400 });
     }
-    
-    try {
-        const client = await db.connect();
-        const rows =  await client.sql`UPDATE squadre SET colore_primario = ${primario}, colore_secondario = ${secondario} WHERE LOWER(squadra) = ${squadra.toLowerCase()} AND league = ${league}`;
 
-        if (rows.rowCount === 0) {
-            client.release();
+    try {
+        const existing = await withDb(async (client) => {
+            const teamRepo = new TeamRepository(client);
+            const found = await teamRepo.findColors(league, squadra);
+            if (!found) return null;
+            await teamRepo.updateColors(league, squadra, primario, secondario);
+            return true;
+        });
+
+        if (!existing) {
             return NextResponse.json({ error: 'Squadra non trovata' }, { status: 404 });
         }
-    
-        client.release();
-        return NextResponse.json(rows.rows, { status: 200 });
+        return NextResponse.json([], { status: 200 });
     } catch (error) {
         console.error('Errore durante l\'esecuzione della query:', error);
         return NextResponse.json({ error: 'Errore durante l\'esecuzione della query' }, { status: 500 });

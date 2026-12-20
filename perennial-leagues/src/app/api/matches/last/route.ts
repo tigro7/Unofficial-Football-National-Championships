@@ -1,17 +1,17 @@
 'use server'
 
-import { db } from "@vercel/postgres";
+import { withDb } from "@/adapters/db/client";
+import { MatchRepository } from "@/adapters/db/MatchRepository";
 import { NextResponse } from 'next/server';
-//import { Summary } from "@/app/lib/definitions";
 
 export async function GET() {
 
     try {
-        const client = await db.connect();
-        const rows =  await client.sql`SELECT * FROM matches WHERE outcome <> 'n' ORDER BY data DESC LIMIT 1`;
-    
-        client.release();
-        return NextResponse.json(rows.rows, { status: 200 });
+        const row = await withDb(async (client) => {
+            const matchRepo = new MatchRepository(client);
+            return matchRepo.findLastPlayed();
+        });
+        return NextResponse.json(row ? [row] : [], { status: 200 });
     } catch (error) {
         console.error('Errore durante l\'esecuzione della query:', error);
         return NextResponse.json({ error: 'Errore durante l\'esecuzione della query' }, { status: 500 });

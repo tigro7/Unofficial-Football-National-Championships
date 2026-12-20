@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult, StatRow } from "./types";
 
 const decadeDominator: StatModule = {
@@ -25,15 +25,12 @@ const decadeDominator: StatModule = {
         return { rows: [{ squadra: best.team, data: best.lastData, league: m.league, statistica, valore: best.count, numero: best.lastNumero }] };
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows }: StatResult): Promise<void> {
         await Promise.all(rows.map(async (r) => {
-            const exists = await client.sql`SELECT 1 FROM stats WHERE league = ${league} AND statistica = ${r.statistica}`;
-            if (exists.rowCount && exists.rowCount > 0) {
-                await client.sql`UPDATE stats SET data = ${r.data}, squadra = ${r.squadra}, valore = ${r.valore}, numero = ${r.numero}
-                                 WHERE league = ${league} AND statistica = ${r.statistica}`;
+            if (await repo.existsByStat(league, r.statistica)) {
+                await repo.updateByStat(league, r.statistica, { data: r.data, squadra: r.squadra, valore: r.valore, numero: r.numero });
             } else {
-                await client.sql`INSERT INTO stats (squadra, DATA, league, statistica, valore, numero)
-                                 VALUES (${r.squadra}, ${r.data}, ${league}, ${r.statistica}, ${r.valore}, ${r.numero})`;
+                await repo.insert(r, league);
             }
         }));
     },

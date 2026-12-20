@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult } from "./types";
 
 const longestReigning: StatModule = {
@@ -14,11 +14,12 @@ const longestReigning: StatModule = {
         return { rows: [{ squadra: longest.squadra, data: lm.data, league, statistica: "Longest Reigning", valore: longest.durata, numero: lm.numero }] };
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows }: StatResult): Promise<void> {
         if (rows.length === 0) return;
         const r = rows[0];
-        await client.sql`UPDATE stats SET data = ${r.data}, squadra = ${r.squadra}, league = ${league}, statistica = 'Longest Reigning', valore = ${r.valore}, numero = ${r.numero}
-                         WHERE league = ${league} AND statistica IN ('Longest Reigning', 'Longest Combined Reign')`;
+        await repo.updateByStatIn(league, ['Longest Reigning', 'Longest Combined Reign'], {
+            data: r.data, squadra: r.squadra, statistica: 'Longest Reigning', valore: r.valore, numero: r.numero,
+        });
     },
 };
 

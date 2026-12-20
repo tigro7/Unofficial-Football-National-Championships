@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult, StatRow } from "./types";
 
 function tier(regni: number): string {
@@ -20,15 +20,14 @@ const legacyRun: StatModule = {
         return { rows: [{ squadra: m.detentore, data: m.data, league, statistica, valore: state.regni, numero: m.numero }] };
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows }: StatResult): Promise<void> {
         for (const r of rows) {
-            const exists = await client.sql`SELECT 1 FROM stats WHERE league = ${league} AND statistica LIKE 'Legacy Run%' AND squadra = ${r.squadra}`;
-            if (exists.rowCount && exists.rowCount > 0) {
-                await client.sql`UPDATE stats SET data = ${r.data}, statistica = ${r.statistica}, valore = ${r.valore}, numero = ${r.numero}
-                                 WHERE league = ${league} AND statistica LIKE 'Legacy Run%' AND squadra = ${r.squadra}`;
+            if (await repo.existsByPatternAndTeam(league, 'Legacy Run%', r.squadra)) {
+                await repo.updateByPatternAndTeam(league, 'Legacy Run%', r.squadra, {
+                    data: r.data, statistica: r.statistica, valore: r.valore, numero: r.numero,
+                });
             } else {
-                await client.sql`INSERT INTO stats (squadra, DATA, league, statistica, valore, numero)
-                                 VALUES (${r.squadra}, ${r.data}, ${league}, ${r.statistica}, ${r.valore}, ${r.numero})`;
+                await repo.insert(r, league);
             }
         }
     },

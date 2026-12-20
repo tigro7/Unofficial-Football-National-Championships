@@ -6,10 +6,13 @@
  * Usage: npm run recalc:dry-run [league]
  */
 
-import { db } from '@vercel/postgres';
+import { pool, sql } from '../src/adapters/db/client';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import updateStats from '../src/app/utils/statsCalc';
+import { MatchRepository } from '../src/adapters/db/MatchRepository';
+import { TeamRepository } from '../src/adapters/db/TeamRepository';
+import { StatsRepository } from '../src/adapters/db/StatsRepository';
 
 const league = process.argv[1] || 'serie_a';
 const BATCH_SIZE = 100;
@@ -18,14 +21,14 @@ async function main() {
     console.log(`Recalc for league: ${league} (batch size: ${BATCH_SIZE})`);
 
     // Fetch all matches upfront with a fresh connection
-    const fetchClient = await db.connect();
+    const fetchClient = await pool.connect();
     let matches: Record<string, unknown>[];
     try {
-        const result = await fetchClient.sql`
+        const result = await fetchClient.query(sql`
             SELECT * FROM matches
             WHERE league = ${league} AND outcome != 'n'
             ORDER BY numero ASC
-        `;
+        `);
         matches = result.rows;
     } finally {
         fetchClient.release();
@@ -33,14 +36,14 @@ async function main() {
     console.log(`Matches to replay: ${matches.length}`);
 
     // Wipe computed state
-    const wipeClient = await db.connect();
+    const wipeClient = await pool.connect();
     try {
-        await wipeClient.sql`
+        await wipeClient.query(sql`
             UPDATE squadre
             SET regni = 0, durata = 0, media = 0, difese = 0, media_difese = 0, sfide = 0
             WHERE league = ${league}
-        `;
-        await wipeClient.sql`DELETE FROM stats WHERE league = ${league}`;
+        `);
+        await wipeClient.query(sql`DELETE FROM stats WHERE league = ${league}`);
         console.log('Slate wiped');
     } finally {
         wipeClient.release();
@@ -49,8 +52,11 @@ async function main() {
     // Replay in batches, reconnecting each batch
     for (let batchStart = 0; batchStart < matches.length; batchStart += BATCH_SIZE) {
         const batchEnd = Math.min(batchStart + BATCH_SIZE, matches.length);
-        const client = await db.connect();
+        const client = await pool.connect();
         try {
+            const teamRepo = new TeamRepository(client);
+            const matchRepo = new MatchRepository(client);
+            const statsRepo = new StatsRepository(client);
             for (let i = batchStart; i < batchEnd; i++) {
                 const m = matches[i];
                 const prev = i > 0 ? matches[i - 1] : null;
@@ -63,7 +69,7 @@ async function main() {
                 const durata = m.outcome !== 's' ? updatedPreviousDuration : 0;
 
                 await updateStats(
-                    client, league,
+                    teamRepo, matchRepo, statsRepo, league,
                     m.home as string, m.away as string,
                     m.detentore as string, m.sfidante as string,
                     m.risultato as string, m.outcome as string,
@@ -78,10 +84,10 @@ async function main() {
     }
 
     // Snapshot final state
-    const snapClient = await db.connect();
+    const snapClient = await pool.connect();
     try {
-        const squadreResult = await snapClient.sql`SELECT * FROM squadre WHERE league = ${league} ORDER BY regni DESC`;
-        const statsResult = await snapClient.sql`SELECT * FROM stats WHERE league = ${league} ORDER BY squadra, statistica, data`;
+        const squadreResult = await snapClient.query(sql`SELECT * FROM squadre WHERE league = ${league} ORDER BY regni DESC`);
+        const statsResult = await snapClient.query(sql`SELECT * FROM stats WHERE league = ${league} ORDER BY squadra, statistica, data`);
 
         const snapshot = {
             league,
