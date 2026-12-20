@@ -8,7 +8,7 @@
  * Then review snapshot, then: npm run recalc:apply
  */
 
-import { db } from "@vercel/postgres";
+import { pool, sql } from '../src/adapters/db/client';
 import { writeFileSync } from "fs";
 import { resolve } from "path";
 import normalizeTeamName from "../src/app/utils/namesMap";
@@ -96,11 +96,11 @@ function applyResult(acc: Accumulator, mod: (typeof ALL_STAT_MODULES)[0], ctx: S
 async function main() {
     console.log(`In-memory recalc for league: ${league}`);
 
-    const client = await db.connect();
+    const client = await pool.connect();
     let matches: Match[];
     let existingSquadre: SquadraState[];
     try {
-        const mr = await client.sql`SELECT * FROM matches WHERE league = ${league} AND outcome != 'n' ORDER BY numero ASC`;
+        const mr = await client.query(sql`SELECT * FROM matches WHERE league = ${league} AND outcome != 'n' ORDER BY numero ASC`);
         matches = mr.rows.map(r => ({
             ...r,
             data: new Date(r.data as string).toISOString().split("T")[0],
@@ -108,7 +108,7 @@ async function main() {
             sfidante: normalizeTeamName(r.sfidante as string),
         })) as Match[];
 
-        const sr = await client.sql`SELECT * FROM squadre WHERE league = ${league}`;
+        const sr = await client.query(sql`SELECT * FROM squadre WHERE league = ${league}`);
         existingSquadre = sr.rows as SquadraState[];
     } finally {
         client.release();

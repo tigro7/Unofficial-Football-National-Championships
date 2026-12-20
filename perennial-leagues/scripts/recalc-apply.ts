@@ -6,7 +6,7 @@
  * Usage: npm run recalc:apply
  */
 
-import { db } from '@vercel/postgres';
+import { pool, sql } from '../src/adapters/db/client';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
@@ -21,7 +21,7 @@ async function main() {
     console.log(`  stats rows:   ${stats.length}`);
     console.log('');
 
-    const client = await db.connect();
+    const client = await pool.connect();
 
     try {
         await client.query('BEGIN');
@@ -29,7 +29,7 @@ async function main() {
         for (const s of squadre) {
             // INSERT new teams (e.g. challengers-only with no prior DB row), UPDATE existing ones.
             // Colors are only set on INSERT; existing rows keep their DB colors.
-            await client.sql`
+            await client.query(sql`
                 INSERT INTO squadre (squadra, regni, durata, media, difese, media_difese, sfide, colore_primario, colore_secondario, league)
                 VALUES (${s.squadra}, ${s.regni}, ${s.durata}, ${s.media}, ${s.difese}, ${s.media_difese}, ${s.sfide}, ${s.colore_primario}, ${s.colore_secondario}, ${league})
                 ON CONFLICT (squadra) DO UPDATE SET
@@ -39,17 +39,17 @@ async function main() {
                     difese       = EXCLUDED.difese,
                     media_difese = EXCLUDED.media_difese,
                     sfide        = EXCLUDED.sfide
-            `;
+            `);
         }
         console.log(`squadre upserted`);
 
-        await client.sql`DELETE FROM stats WHERE league = ${league}`;
+        await client.query(sql`DELETE FROM stats WHERE league = ${league}`);
 
         for (const st of stats) {
-            await client.sql`
+            await client.query(sql`
                 INSERT INTO stats (squadra, data, league, statistica, valore, numero)
                 VALUES (${st.squadra}, ${st.data}, ${st.league}, ${st.statistica}, ${st.valore}, ${st.numero})
-            `;
+            `);
         }
         console.log(`stats re-inserted`);
 

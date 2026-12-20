@@ -1,10 +1,11 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 
 export interface Match {
     numero: number;
     detentore: string;
     sfidante: string;
     risultato: string;
+    note?: string;
     data: string;
     durata: number;
     league: string;
@@ -56,7 +57,7 @@ export interface StatModule {
     /** Key for dedup in recalc accumulator (upsert semantics: last write wins). Omit for INSERT-only stats. */
     recalcDedup?: (row: StatRow) => string;
     compute(ctx: StatContext): StatResult | null;
-    persist(client: VercelPoolClient, league: string, result: StatResult): Promise<void>;
+    persist(repo: IStatsRepository, league: string, result: StatResult): Promise<void>;
 }
 
 // ---- shared helpers ----

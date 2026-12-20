@@ -1,8 +1,8 @@
 'use server'
 
-import { db } from "@vercel/postgres";
+import { withDb } from "@/adapters/db/client";
+import { BlogRepository } from "@/adapters/db/BlogRepository";
 import { NextResponse } from 'next/server';
-//import { Summary } from "@/app/lib/definitions";
 
 export async function GET(request: Request, {params,}: {params: Promise<{ post: string }>}) {
 
@@ -14,11 +14,11 @@ export async function GET(request: Request, {params,}: {params: Promise<{ post: 
     }
 
     try {
-        const client = await db.connect();
-        const rows =  await client.sql`SELECT * FROM blog WHERE id = ${post}`;
-    
-        client.release();
-        return NextResponse.json(rows.rows, { status: 200 });
+        const row = await withDb(async (client) => {
+            const blogRepo = new BlogRepository(client);
+            return blogRepo.findById(post);
+        });
+        return NextResponse.json(row ? [row] : [], { status: 200 });
     } catch (error) {
         console.error('Errore durante l\'esecuzione della query:', error);
         return NextResponse.json({ error: 'Errore durante l\'esecuzione della query' }, { status: 500 });

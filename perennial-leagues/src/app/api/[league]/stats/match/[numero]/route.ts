@@ -1,6 +1,7 @@
 'use server'
 
-import { db } from "@vercel/postgres";
+import { withDb } from "@/adapters/db/client";
+import { StatsRepository } from "@/adapters/db/StatsRepository";
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request, {params,}: {params: Promise<{ league: string, numero: string }>}) {
@@ -13,14 +14,13 @@ export async function GET(request: Request, {params,}: {params: Promise<{ league
     }
 
     try {
-        const client = await db.connect();
-        const rows =  await client.sql`SELECT * FROM stats WHERE numero = ${numero} AND league = ${league}`;
-    
-        client.release();
-        return NextResponse.json(rows.rows, { status: 200 });
+        const rows = await withDb(async (client) => {
+            const statsRepo = new StatsRepository(client);
+            return statsRepo.findByMatchNumero(league, numero);
+        });
+        return NextResponse.json(rows, { status: 200 });
     } catch (error) {
         console.error('Errore durante l\'esecuzione della query:', error);
         return NextResponse.json({ error: 'Errore durante l\'esecuzione della query' }, { status: 500 });
     }
-    
 }

@@ -13,7 +13,7 @@ const Blog = () => {
     useEffect(() => {
         const fetchBlogPosts = async () => {
             try {            
-                const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'; // URL di base
+                const host = '';
                 const response = await fetch(`${host}/api/blog`);
                 const data = await response.json();
                 setBlogPosts(data);

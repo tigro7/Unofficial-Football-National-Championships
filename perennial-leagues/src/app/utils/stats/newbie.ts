@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult } from "./types";
 
 const newbie: StatModule = {
@@ -16,10 +16,9 @@ const newbie: StatModule = {
         return rows.length > 0 ? { rows } : null;
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows }: StatResult): Promise<void> {
         for (const r of rows) {
-            await client.sql`INSERT INTO stats (squadra, DATA, league, statistica, numero)
-                             VALUES (${r.squadra}, ${r.data}, ${league}, ${r.statistica}, ${r.numero})`;
+            await repo.insert(r, league);
         }
     },
 };

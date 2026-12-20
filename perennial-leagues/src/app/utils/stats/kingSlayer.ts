@@ -1,4 +1,4 @@
-import { VercelPoolClient } from "@vercel/postgres";
+import { IStatsRepository } from '@/domain/ports/IStatsRepository';
 import { StatContext, StatModule, StatResult, StatRow, computeReigns } from "./types";
 
 const kingSlayer: StatModule = {
@@ -18,13 +18,12 @@ const kingSlayer: StatModule = {
         return rows.length > 0 ? { rows, deletePattern: "King Slayer%" } : null;
     },
 
-    async persist(client: VercelPoolClient, league: string, { rows, deletePattern }: StatResult): Promise<void> {
+    async persist(repo: IStatsRepository, league: string, { rows, deletePattern }: StatResult): Promise<void> {
         if (deletePattern) {
-            await client.sql`DELETE FROM stats WHERE league = ${league} AND statistica LIKE ${deletePattern}`;
+            await repo.deleteByPattern(league, deletePattern);
         }
         for (const r of rows) {
-            await client.sql`INSERT INTO stats (squadra, DATA, league, statistica, valore, numero)
-                             VALUES (${r.squadra}, ${r.data}, ${league}, ${r.statistica}, ${r.valore}, ${r.numero})`;
+            await repo.insert(r, league);
         }
     },
 };

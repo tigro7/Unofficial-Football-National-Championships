@@ -17,7 +17,7 @@ const League = ({league = 'serie_a'} : { league: string}) => {
     useEffect(() => {
       const fetchNextMatch = async () => {
         try {
-            const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+            const host = '';
             const response = await fetch(`${host}/api/${league}/matches/last`);
             const data = (await response.json())[0];
             setNextMatchNumber(data.numero);
