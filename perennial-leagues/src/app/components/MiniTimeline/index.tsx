@@ -14,7 +14,7 @@ const MiniTimeline = ({ league }: { league: string }) => {
     const [colors, setColors] = useState<TeamColor[]>([]);
 
     useEffect(() => {
-        const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+        const host = '';
         Promise.all([
             fetch(`${host}/api/${league}/regni`).then(r => r.json()),
             fetch(`${host}/api/${league}/squadre`).then(r => r.json()),

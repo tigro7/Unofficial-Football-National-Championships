@@ -33,7 +33,7 @@ const LastFiveMatches = ({
     
 }) => {
 
-  const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'; // URL di base
+  const host = '';
   // Per ogni matches, aggiungi quello che non è team a una lista di sfidanti, insieme alla league
   const sfidanti = matches.map(match => team === match.detentore ? match.sfidante : match.detentore);
   

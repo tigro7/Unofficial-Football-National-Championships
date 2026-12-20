@@ -21,7 +21,7 @@ const DateSearch = () => {
 
     const [championsOnDate, setChampionsOnDate] = useState<LeagueChampion[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const host = '';
 
     useEffect(() => {
         const fetchChampions = async () => {

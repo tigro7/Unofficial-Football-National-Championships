@@ -43,7 +43,7 @@ const ProtectedAddMatch = ({league = "serie_a"} : {league: string}) => {
     //con
 
     try {
-      const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'; // URL di base
+      const host = '';
       const response = await fetch(`${host}/api/${league}/matches`, {
         method: "POST",
         headers: {

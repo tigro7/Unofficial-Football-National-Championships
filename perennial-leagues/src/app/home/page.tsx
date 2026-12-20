@@ -16,7 +16,7 @@ const HomePage = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [lastMatchLeague, setLastMatchLeague] = useState<string | null>(null);
     const [lastPost, setLastPost] = useState<BlogPost>();
-    const host = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'; // URL di base
+    const host = '';
 
     useEffect(() => {
         const fetchNextMatch = async () => {
