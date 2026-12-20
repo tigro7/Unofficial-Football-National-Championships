@@ -16,6 +16,9 @@ export function sql(strings: TemplateStringsArray, ...values: unknown[]) {
 }
 
 export async function withDb<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+    if (!process.env.DATABASE_URL) {
+        throw new Error('DATABASE_URL is not set');
+    }
     const client = await pool.connect();
     try {
         return await fn(client);
